@@ -1,7 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   package="vn.vconnex.blufi_plugin">
 
-    <uses-permission android:name="android.permission.BLUETOOTH" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <!-- Richiesto fino ad Android 11 per il bluetooth -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+
+    <!-- Richiesto da Android 12+ per la scansione di dispositivi BLE -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <!-- Richiesto da Android 12+ per la connessione a dispositivi BLE già accoppiati -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 </manifest>

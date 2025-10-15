@@ -25,6 +25,7 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
 
+import java.util.ArrayList;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
@@ -127,17 +128,27 @@ public class BlufiPlugin implements FlutterPlugin, ActivityAware, MethodCallHand
       result.success("Android " + Build.VERSION.RELEASE);
     }
     else if (call.method.equals("scanDeviceInfo")) {
-      if (ContextCompat.checkSelfPermission(mContext, Manifest.permission.ACCESS_FINE_LOCATION)
-              != PackageManager.PERMISSION_GRANTED) {
-        ActivityCompat.requestPermissions(
-                activityBinding.getActivity(),
-                new String[] {
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                },
-                REQUEST_FINE_LOCATION_PERMISSIONS);
+      ArrayList<String> permissions = new ArrayList<>();
+      permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        permissions.add(Manifest.permission.BLUETOOTH_SCAN);
+        permissions.add(Manifest.permission.BLUETOOTH_CONNECT);
       }
+
+      ArrayList<String> permissionsToRequest = new ArrayList<>();
+      for (String permission : permissions) {
+        if (ContextCompat.checkSelfPermission(mContext, permission) != PackageManager.PERMISSION_GRANTED) {
+          permissionsToRequest.add(permission);
+        }
+      }
+
+      if (!permissionsToRequest.isEmpty()) {
+        ActivityCompat.requestPermissions(activityBinding.getActivity(), permissionsToRequest.toArray(new String[0]), REQUEST_FINE_LOCATION_PERMISSIONS);
+        result.error("permissions_denied", "Permissions are not granted", null);
+      } else {
         String filter = call.argument("filter");
         scan(filter, result);
+      }
     }
     else if (call.method.equals("stopScan")) {
         stopScan();
