@@ -176,16 +176,20 @@ public class BlufiPlugin implements FlutterPlugin, ActivityAware, MethodCallHand
       String userName = call.argument("username");
       String password = call.argument("password");
       configure(userName, password);
+      result.success(null);
     }
     else if (call.method.equals("requestDeviceStatus")) {
       requestDeviceStatus();
+      result.success(null);
     }
     else if (call.method.equals("requestDeviceScan")) {
       requestDeviceWifiScan();
+      result.success(null);
     }
     else if (call.method.equals("postCustomData")) {
       String dataStr = call.argument("custom_data");
       postCustomData(dataStr);
+      result.success(null);
     }
     else {
       result.notImplemented();
